@@ -6,13 +6,64 @@ books. The system loads books and members from text files, while
 processing borrowing and returning using data structures such as
 Arrays, Linked Lists, Queue, Stack, and Sorting and Searching.
 
-# How to Run
+## Checklist
+
+- It Allows users to:
+  - [X] Browse the book catalog [line: 340]
+  - [X] Request to borrow books [line: 284]
+  - [X] Process borrow reqeuests in order [line: 312]
+  - [ ] Return books and compute late fines
+  - [ ] Track and undo returns
+- Modules and Features:
+  - Book Management Module:
+    - [X] Load books from books.txt [line: 237]
+    - [X] View book catalog with available copies [line: 337]
+    - [ ] Sort books by title and year 
+    - [ ] Search book by title/author or ID
+    - [X] Data Structure `Book[] books;`
+  - Member Module:
+    - [X] Load members from members.txt [line: 233]
+    - [X] Select member before borrowing [line: 273]
+    - [ ] Select member before returning
+    - [X] Data Structure: `LinkedList<Member> members;` [line: 233]
+  - Borrowing System:
+    - [X] Track books currently borrowed [line: 321]
+    - [ ] View borrowed books
+    - [ ] Limit of 3 books per member
+    - [X] Available copies decrease when a book is borrowed. [line: 188]
+    - [X] Data Structure: `LinkedList<BorrowRecord> borrowedList;` [check
+     line: 242]
+  - Borrow Request Processing [Queue]
+    - [X] Request to borrow a book [line: 284]
+    - [X] Process requests in sequence [line: 179]
+    - [X] Decline a request if no copies are left or the limit is reached
+     [line 190]
+    - [X] Data Sturcture: `Queue<BorrowedRecord> requests = new
+     LinkedList<>[];` [line: 242]
+  - Return History / Undo Return [Stack]
+    - [ ] Return a book and compute the late fine
+    - [ ] Store returned books in history
+    - [ ] Undo last return [for a return recorded by mistake]
+    - [X] Data Structure: `Stack<BorrowRecord> returnHistory = new
+     Stack<>[];` [line: 244]
+  - Search Module
+    - [ ] Search book by title/author
+    - [ ] Search book by ID
+    - [ ] Search member
+    - [ ] Algorithm: Binary/Linear Search
+  - Sorting Module
+    - [ ] Sort books by title
+    - [ ] Sort books by year
+    - [ ] Algorithms: Any sorting algorithm
+
+
+## How to Run
 
 ```sh
 $ java LibrarySystem.java
 ```
 
-# Output
+## Output
 
 ```sh
 group-activity$ java LibrarySystem.java
