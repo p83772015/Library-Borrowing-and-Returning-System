@@ -9,43 +9,43 @@ Arrays, Linked Lists, Queue, Stack, and Sorting and Searching.
 ## Checklist
 
 - It Allows users to:
-  - [X] Browse the book catalog [line: 340]
-  - [X] Request to borrow books [line: 284]
-  - [X] Process borrow reqeuests in order [line: 312]
+  - [X] Browse the book catalog [line: (will update soon)]
+  - [X] Request to borrow books [line: (will update soon)]
+  - [X] Process borrow reqeuests in order [line: (will update soon)]
   - [ ] Return books and compute late fines
   - [ ] Track and undo returns
 - Modules and Features:
   - Book Management Module:
-    - [X] Load books from books.txt [line: 237]
-    - [X] View book catalog with available copies [line: 337]
+    - [X] Load books from books.txt [line: (will update soon)]
+    - [X] View book catalog with available copies [line: (will update soon)]
     - [ ] Sort books by title and year 
     - [ ] Search book by title/author or ID
     - [X] Data Structure `Book[] books;`
   - Member Module:
-    - [X] Load members from members.txt [line: 233]
-    - [X] Select member before borrowing [line: 273]
+    - [X] Load members from members.txt [line: (will update soon)]
+    - [X] Select member before borrowing [line: (will update soon)]
     - [ ] Select member before returning
-    - [X] Data Structure: `LinkedList<Member> members;` [line: 233]
+    - [X] Data Structure: `LinkedList<Member> members;` [line: (will update soon)]
   - Borrowing System:
-    - [X] Track books currently borrowed [line: 321]
+    - [X] Track books currently borrowed [line: (will update soon)]
     - [ ] View borrowed books
     - [ ] Limit of 3 books per member
-    - [X] Available copies decrease when a book is borrowed. [line: 188]
+    - [X] Available copies decrease when a book is borrowed. [line: (will update soon)]
     - [X] Data Structure: `LinkedList<BorrowRecord> borrowedList;` [check
-     line: 242]
+     line: (will update soon)]
   - Borrow Request Processing [Queue]
-    - [X] Request to borrow a book [line: 284]
-    - [X] Process requests in sequence [line: 179]
+    - [X] Request to borrow a book [line: (will update soon)]
+    - [X] Process requests in sequence [line: (will update soon)]
     - [X] Decline a request if no copies are left or the limit is reached
      [line 190]
     - [X] Data Sturcture: `Queue<BorrowedRecord> requests = new
-     LinkedList<>[];` [line: 242]
+     LinkedList<>[];` [line: (will update soon)]
   - Return History / Undo Return [Stack]
     - [ ] Return a book and compute the late fine
     - [ ] Store returned books in history
     - [ ] Undo last return [for a return recorded by mistake]
     - [X] Data Structure: `Stack<BorrowRecord> returnHistory = new
-     Stack<>[];` [line: 244]
+     Stack<>[];` [line: (will update soon)]
   - Search Module
     - [ ] Search book by title/author
     - [ ] Search book by ID
