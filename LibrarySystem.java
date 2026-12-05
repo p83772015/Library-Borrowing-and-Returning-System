@@ -284,6 +284,7 @@ public class LibrarySystem {
 	    case "REQUEST":
 	    case "Request":
 	    case "request":
+		// Request to borrow book
 		if (currentMember == null) {
 		    System.out.println("Cannot process request.");
 		    System.out.println("Run 'select [member]' to select a member.");
@@ -321,6 +322,7 @@ public class LibrarySystem {
 	    case "TRANSACTIONS":
 	    case "Transactions":
 	    case "transactions":
+		// Track books currently borrowed
 		if (requests.peek() == null) {
 		    System.out.println("Requests Queue is empty.");
 		} else {
