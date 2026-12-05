@@ -229,26 +229,58 @@ public class LibrarySystem {
     }
 
     public static void main(String[] args) {
-	// Constants
-	LinkedList<Member> members = loadMembers("members.txt"); // load members
-	Scanner scanner = new Scanner(System.in);
+	// ========================================
+	// DEFINE CONSTANTS
+	// ========================================
+	LinkedList<Member> members = loadMembers("members.txt");    // Load 'members.txt' into an LinkedList of `Member` Objects
+	Scanner scanner = new Scanner(System.in);		    // Create Scanner Object
 
-	// Variables
-	Book[] books = loadBooks("books.txt"); // load books
-	Member currentMember = null;
-	String[] commandList;
-	String command = "";
-	String commandArgsString = "";
-	LinkedList<BorrowRecord> borrowedList = new LinkedList<>();
-	Queue<BorrowRecord> requests = new LinkedList<>();
-	Stack<BorrowRecord> returnHistory = new Stack<>();
+	// ========================================
+	// DEFINE VARIABLES
+	// ========================================
+	Book[] books = loadBooks("books.txt");                      // Load 'books.txt' into an Array of `Book` Objects
+	
+	Member currentMember = null;			       	    // Keeps track of the selected member, for now it is set to
+								    // `null`.
+	
+	String[] commandList;					    // An array of commands (strings). E.g. If command is 'request
+								    // Noli && El Fili', `commandList` would be `["request", "Noli
+								    // && El Fili"]`
+	
+	String command = "";					    // The first element of `commandList`. E.g. "request"
+	String commandArgsString = "";				    // The second element of `commandList`. E.g. "Noli && El
+								    // Fili"
+	
+	LinkedList<BorrowRecord> borrowedList = new LinkedList<>(); // 
+	
+	Queue<BorrowRecord> requests = new LinkedList<>();	    // A queue that contains every request pending for
+								    // process. Each 'request' action adds a request item to this
+								    // queue.
+	
+	Stack<BorrowRecord> returnHistory = new Stack<>();	    // A stack that records every 'return'. It is a stack so the
+								    // last return history is popped first when undone.
 
-	// Display welcome message
+	// ========================================
+	// DISPLAY WELCOME MESSAGE
+	// ========================================
 	showWelcome(members);
 
+	// ========================================
+	// THE MAIN LOOP
+	// ========================================
+	
+	// This is an "interactive shell", and as an interactive
+	// shell, it keeps on reading commands until the user runs the
+	// 'quit' command or quits the program entirely. This loop
+	// executes these primary procedures: 1. Display the prompt
+	// string.  2. Read and parse the user's command.  3. Execute
+	// the process based the the user's command.  4. Update this
+	// method's variables.
 	mainLoop:
 	while(true) {
-	    // 1. Display Prompt String
+	    // ========================================
+	    // 1. Display prompt string
+	    // ========================================
 	    if (currentMember == null) {
 		System.out.print(ANSI_GREEN + "[No member selected] > " + ANSI_RESET);
 	    } else {
@@ -256,26 +288,51 @@ public class LibrarySystem {
 				 ANSI_BOLD + ANSI_BLUE + currentMember.name + ANSI_GREEN + "]> " + ANSI_RESET);
 	    }
 
-	    // 2. Read and Parse prompt to: ["command", "commandArgs"]
-	    commandList = scanner.nextLine().trim().split("\\s", 2);
-	    command = commandList[0];
+	    // 
+
+	    // ===================================================================
+	    // 2. Read and parse the user's command to: ["command", "commandArgs"]
+	    // ===================================================================
+	    commandList = scanner.nextLine().trim().split("\\s", 2);  // Wait and get the user's input, trim it to remove
+								      // unecessary whitespace and split it into two. E.g. if
+								      // command is 'request Noli && El Fili', commandList would
+								      // be '["request", "Noli && El Fili"]'. The second element
+								      // "Noli && El Fili" would then be parsed further within the
+								      // program.
+	    
+	    command = commandList[0];                                 // Set the 'command' variable to the first element of 'commandList'
 	    if (commandList.length > 1) {
-		commandArgsString = commandList[1];
+		commandArgsString = commandList[1];		      // Set 'commandsArgsString' variable to the second element
+								      // of 'commandList' if 'command' has more than one token.
 	    }
 
+	    // ========================================
 	    // 3. Execute command
+	    // ========================================
+	    //
+	    // The last part of the main loop. The remaining behavior of the program will
+	    // now be determined by which command the user entered.
 	    switch (command) {
 	    case "SELECT":
 	    case "Select":
 	    case "select":
+		// This entire case block handles the 'select' command.
+		//
+		// Remember, `commandArgsString` is the second element of `commandList`,
+		// so if `command` is "select", `commandArgsString` should be mean
+		// member. The variable is named memberString because it only contains a
+		// String not an actual `Member` object. We'll get its `Member` object later.
 		String memberString = commandArgsString.trim();
 
+		// Check if member is specified, otherwise rerun main loop
 		if (memberString == "") {
 		    System.out.println("Please specify a member.");
 		    System.out.println("To see the list of registered members, run 'members'.");
 		    continue;
 		}
 
+		// Get member from `memberString` and set to the `currentMember` variable.
+		// If member is not registered, display a warning message and rerun the main loop.
 		currentMember = getMember(members, memberString);
 		if (currentMember == null) {
 		    System.out.println("'" + memberString + "' is not a registered member.");
@@ -284,7 +341,11 @@ public class LibrarySystem {
 	    case "REQUEST":
 	    case "Request":
 	    case "request":
-		// Request to borrow book
+		// This entire case block handles the 'request' command.
+
+		// First, it checks if `currentMember` has been set to a member and if one
+		// or more books has been specified as the command argument, if not, it
+		// displays a fail message and reruns the main loop.
 		if (currentMember == null) {
 		    System.out.println("Cannot process request.");
 		    System.out.println("Run 'select [member]' to select a member.");
@@ -295,7 +356,14 @@ public class LibrarySystem {
 		    System.out.println("Please specify a book. Run 'books' to see the list of avaiable books.");
 		    continue;
 		}
+
+		// Second we declare an empty ArrayList. We parse the `commandArgString`
+		// and loop though each parsed `bookTitle`. For each `bookTitle`, get it's
+		// corresponding `Book` object stored in `Book[] books` array, check if it
+		// has copies, and add it to the `requests` queue we defined earier at the
+		// top of the `main` method.
 		ArrayList<String> requestedBooks = new ArrayList<>();
+		
 		for (String bookTitle : parseBooks(commandArgsString)) {
 		    Book book = getBook(books, bookTitle);
 
@@ -305,6 +373,9 @@ public class LibrarySystem {
 			System.out.println("The book '" + bookTitle + "' isn't available in this library.");
 		    }
 		}
+
+		// After we populate the `requests` queue, we display it using a
+		// well-formatted table.
 		displayTable(requestsToTable(requests),
 			     new String[] {"Action", "Member", "Book"});
 		System.out.println("Total Transaction(s): " + requests.size());
@@ -313,16 +384,26 @@ public class LibrarySystem {
 	    case "PROCESS":
 	    case "Process":
 	    case "process":
+		// This entire case block handles the 'process' command.
+
+		// If the `requests` queue is empty, just display an error message and
+		// rerun loop
 		if (requests.peek() == null) {
 		    System.out.println("Requests queue is empty.");
 		    continue;
 		}
+
+		// Run the `processRequests` method on the `requests` queue. When a borrow
+		// request has been processed, subtract copy from the `Book[] books` array
+		// and add a record to `borrowedList`.
 		processRequests(books, requests, borrowedList);
 		break;
 	    case "TRANSACTIONS":
 	    case "Transactions":
 	    case "transactions":
-		// Track books currently borrowed
+		// This entire case block handles the 'transactions' command.
+
+		// Display the current items of the `requests` queue.
 		if (requests.peek() == null) {
 		    System.out.println("Requests Queue is empty.");
 		} else {
@@ -333,23 +414,31 @@ public class LibrarySystem {
 	    case "MEMBERS":
 	    case "Members":
 	    case "members":
+		// This entire case block handles the 'members' command.
+
+		// Display the current items of the `members` LinkedList.
 		displayTable(membersToTable(members),
 			     new String[] {"Id", "Name"});
 		break;
 	    case "BOOKS":
 	    case "Books":
 	    case "books":
+		// This entire case block handles the 'books' command.
+
+		// Display the current books in the `books` array.
 		displayTable(booksToTable(books),
 			     new String[] {"Id", "Title", "Author", "Year", "Copies"});
 		break;
 	    case "WELCOME":
 	    case "Welcome":
 	    case "welcome":
+		// Show the "welcome message" and rerun loop.
 		showWelcome(members);
 		break;
 	    case "COMMANDS":
 	    case "Commands":
 	    case "commands":
+		// Show this program's available commands.
 		showCommands();
 		break;
 	    case "EXIT":
@@ -360,12 +449,15 @@ public class LibrarySystem {
 	    case "Quit":
 	    case "quit":
 	    case "q":
+		// Quit the program; break out of the main loop
 		break mainLoop;
 	    case "":
 		continue;
 	    default:
+		// Display message when a command is not supported
 		System.out.println("Command '" + command + "' not supported.");
 	    }
+	    // After the program executes a user command, reset `commandArgsString` to "".
 	    commandArgsString = "";
 	}
     }
