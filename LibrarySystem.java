@@ -7,6 +7,7 @@ import java.util.LinkedList;
 import java.util.Queue;
 import java.util.Stack;
 import java.util.Date;
+import java.text.SimpleDateFormat;
 import java.util.regex.Pattern;
 
 public class LibrarySystem {
@@ -144,6 +145,49 @@ public class LibrarySystem {
         return table;
     }
 
+    public static String formatSecondsTime(int seconds) {
+        int[] timePoints = {60, 60, 24};
+        String[] letters = {"s", "m", "h"};
+        int resdiv;
+        int resmod;
+        String str = "";
+
+        for (int i = 0; i < timePoints.length; i++) {
+            resdiv = seconds / timePoints[i];
+            resmod = seconds % timePoints[i];
+            str = resmod + letters[i] + str;
+            seconds = resdiv;
+            if (resdiv < timePoints[i+1]) {
+                str = resdiv + letters[i+1] + str;
+                break;
+            }
+        }
+
+        return str;
+    }
+
+    public static String[][] returnHistoryToTable(Stack<BorrowRecord> returnHistory) {
+        String[][] table = new String[returnHistory.size()][];
+        int i = 0;
+
+        for (BorrowRecord br : returnHistory) {
+            int elapsed = (int) ((new Date().getTime()) - br.date.getTime()) / 1000;
+            table[i] = new String[] { br.bookTitle, br.member.name, formatSecondsTime(elapsed) + " ago"};
+        }
+        return table;
+    }
+
+    public static String[][] borrowedListToTable(LinkedList<BorrowRecord> borrowedList) {
+        String[][] table = new String[borrowedList.size()][];
+        int i = 0;
+
+        for (BorrowRecord borrowRecord : borrowedList) {
+            table[i] = new String[] { borrowRecord.bookTitle, borrowRecord.member.name, borrowRecord.date.toString() };
+            i++;
+        }
+        return table;
+    }
+
     public static String[][] membersToTable(LinkedList<Member> members) {
         String[][] table = new String[members.size()][];
         int i = 0;
@@ -199,11 +243,15 @@ public class LibrarySystem {
         System.out.println("- select [member]                 :: Select a member");
         System.out.println("- request [book1 && book2 && ...] :: Put a request transaction to books");
         System.out.println("- process                         :: Process transactions");
-        System.out.println("- transactions                    :: List the current transaction queue");
-        System.out.println("- members                         :: List the registered members");
-        System.out.println("- welcome                         :: Show welcome message");        
-        System.out.println("- commands                        :: Show available commands");     
-        System.out.println("- books                           :: Show all books status");       
+        System.out.println("- return [book1 && book2 && ...]  :: Return book1, book2, ...");
+        System.out.println("- undo return                     :: Undo previous return command");
+        System.out.println("- welcome                         :: Show welcome message");
+        System.out.println("- commands                        :: Show available commands");
+        System.out.println("- list requests                   :: List the current pending requests");
+        System.out.println("- list borrowed                   :: List the current borrowed books");
+        System.out.println("- list returnhistory              :: List the return history");
+        System.out.println("- list books                      :: List all books");
+        System.out.println("- list members                    :: List the registered members");
     }
 
     public static void showWelcome(LinkedList<Member> members) {
@@ -239,23 +287,23 @@ public class LibrarySystem {
         // DEFINE VARIABLES
         // ========================================
         Book[] books = loadBooks("books.txt");                      // Load 'books.txt' into an Array of `Book` Objects
-        
+
         Member currentMember = null;                                // Keeps track of the selected member, for now it is set to
                                                                     // `null`.
-        
+
         String[] commandList;                                       // An array of commands (strings). E.g. If command is 'request
                                                                     // Noli && El Fili', `commandList` would be `["request", "Noli
                                                                     // && El Fili"]`
-        
+
         String command = "";                                        // The first element of `commandList`. E.g. "request"
         String commandArgsString = "";                              // The second element of `commandList`. E.g. "Noli && El Fili"
-        
+
         LinkedList<BorrowRecord> borrowedList = new LinkedList<>(); // A LinkedList that contains every book borrowed.
-        
+
         Queue<BorrowRecord> requests = new LinkedList<>();          // A queue that contains every request pending for
                                                                     // process. Each 'request' action adds a request item to this
                                                                     // queue.
-        
+
         Stack<BorrowRecord> returnHistory = new Stack<>();          // A stack that records every 'return'. It is a stack so the
                                                                     // last return history is popped first when undone.
 
@@ -267,7 +315,7 @@ public class LibrarySystem {
         // ========================================
         // THE MAIN LOOP
         // ========================================
-        
+
         // This is an "interactive shell", and as an interactive
         // shell, it keeps on reading commands until the user runs the
         // 'quit' command or quits the program entirely. This loop
@@ -287,7 +335,7 @@ public class LibrarySystem {
                                  ANSI_BOLD + ANSI_BLUE + currentMember.name + ANSI_GREEN + "]> " + ANSI_RESET);
             }
 
-            // 
+            //
 
             // ===================================================================
             // 2. Read and parse the user's command to: ["command", "commandArgs"]
@@ -298,7 +346,7 @@ public class LibrarySystem {
                                                                       // be '["request", "Noli && El Fili"]'. The second element
                                                                       // "Noli && El Fili" would then be parsed further within the
                                                                       // program.
-            
+
             command = commandList[0];                                 // Set the 'command' variable to the first element of 'commandList'
             if (commandList.length > 1) {
                 commandArgsString = commandList[1];                   // Set 'commandsArgsString' variable to the second element
@@ -361,8 +409,6 @@ public class LibrarySystem {
                 // corresponding `Book` object stored in `Book[] books` array, check if it
                 // has copies, and add it to the `requests` queue we defined earier at the
                 // top of the `main` method.
-                ArrayList<String> requestedBooks = new ArrayList<>();
-                
                 for (String bookTitle : parseBooks(commandArgsString)) {
                     Book book = getBook(books, bookTitle);
 
@@ -397,36 +443,55 @@ public class LibrarySystem {
                 // and add a record to `borrowedList`.
                 processRequests(books, requests, borrowedList);
                 break;
-            case "TRANSACTIONS":
-            case "Transactions":
-            case "transactions":
-                // This entire case block handles the 'transactions' command.
+            case "RETURN":
+            case "Return":
+            case "return":
+                for (String bookTitle : parseBooks(commandArgsString)) {
+                    Book book = getBook(books, bookTitle);
+                    String returnMessage = " today.";
 
-                // Display the current items of the `requests` queue.
-                if (requests.peek() == null) {
-                    System.out.println("Requests Queue is empty.");
-                } else {
-                    displayTable(requestsToTable(requests),
-                                 new String[] {"Action", "Member", "Book"});
+                    if (book != null) {
+                        // return book
+                        for (BorrowRecord br : borrowedList) {
+                            if (!(br.member.name.equals(currentMember.name)) &&
+                                (br.bookTitle.equals(book.title))) {
+                                System.out.println(br.bookTitle + " is not borrowed by " + currentMember.name + ".");
+                                continue;
+                            }
+                            if (br.bookTitle.equals(book.title)) {
+                                // Push to returnHistory stack
+                                returnHistory.push(br);
+                                borrowedList.remove(br);
+                                // Compute fines
+                                int daysPastBorrowDate = (int) ((new Date().getTime() - br.date.getTime()) / 1000 / 60 / 60 / 24);
+                                int daysPastLoanPeriod = daysPastBorrowDate - 6;
+                                if (daysPastBorrowDate > 0) {
+                                    returnMessage = " after " + daysPastBorrowDate + " days";
+                                }
+                                if (daysPastLoanPeriod > 0) {
+                                    returnMessage = returnMessage + " (penalty2: -" + (daysPastLoanPeriod * 5) + "Php";
+                                }
+                                System.out.println("Returned " + br.bookTitle + returnMessage);
+                            }
+                        }
+                    } else {
+                        System.out.println("The book '" + bookTitle + "' isn't available in this library.");
+                    }
                 }
                 break;
-            case "MEMBERS":
-            case "Members":
-            case "members":
-                // This entire case block handles the 'members' command.
-
-                // Display the current items of the `members` LinkedList.
-                displayTable(membersToTable(members),
-                             new String[] {"Id", "Name"});
-                break;
-            case "BOOKS":
-            case "Books":
-            case "books":
-                // This entire case block handles the 'books' command.
-
-                // Display the current books in the `books` array.
-                displayTable(booksToTable(books),
-                             new String[] {"Id", "Title", "Author", "Year", "Copies"});
+            case "UNDO":
+            case "Undo":
+            case "undo":
+                switch (commandArgsString) {
+                case "return":
+                    BorrowRecord br = returnHistory.pop();
+                    borrowedList.add(br);
+                    System.out.println("'" + br.bookTitle + "' is borrowed again.");
+                    break;
+                default:
+                    System.out.println("What do you want to undo?");
+                    System.out.println("(e.g. 'undo return')");
+                }
                 break;
             case "WELCOME":
             case "Welcome":
@@ -439,6 +504,59 @@ public class LibrarySystem {
             case "commands":
                 // Show this program's available commands.
                 showCommands();
+                break;
+            case "LIST":
+            case "List":
+            case "list":
+                switch (commandArgsString) {
+                case "borrowed":
+                    displayTable(borrowedListToTable(borrowedList),
+                                 new String[] {"Book", "Member", "Date"});
+                    break;
+                case "REQUESTS":
+                case "Requests":
+                case "requests":
+                    // This entire case block handles the 'transactions' command.
+                    
+                    // Display the current items of the `requests` queue.
+                    if (requests.peek() == null) {
+                        System.out.println("Requests Queue is empty.");
+                    } else {
+                        displayTable(requestsToTable(requests),
+                                     new String[] {"Action", "Member", "Book"});
+                    }
+                    break;
+                case "RETURNHISTORY":
+                case "Returnhistory":
+                case "returnhistory":
+                    if (returnHistory.size() < 1) {
+                        System.out.println("You've not yet returned a book.");
+                    } else {
+                        displayTable(returnHistoryToTable(returnHistory),
+                                     new String[] {"Title", "Member", "Borrowed"});
+                    }
+                    break;
+                case "BOOKS":
+                case "Books":
+                case "books":
+                    // This entire case block handles the 'books' command.
+
+                    // Display the current books in the `books` array.
+                    displayTable(booksToTable(books),
+                                 new String[] {"Id", "Title", "Author", "Year", "Copies"});
+                    break;
+                case "MEMBERS":
+                case "Members":
+                case "members":
+                    // This entire case block handles the 'members' command.
+
+                    // Display the current items of the `members` LinkedList.
+                    displayTable(membersToTable(members),
+                                 new String[] {"Id", "Name"});
+                    break;
+                default:
+                    System.out.println("Incomplete command.");
+                }
                 break;
             case "EXIT":
             case "Exit":
