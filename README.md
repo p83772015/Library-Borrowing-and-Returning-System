@@ -12,8 +12,8 @@ Arrays, Linked Lists, Queue, Stack, and Sorting and Searching.
   - [X] Browse the book catalog [line: (will update soon)]
   - [X] Request to borrow books [line: (will update soon)]
   - [X] Process borrow reqeuests in order [line: (will update soon)]
-  - [ ] Return books and compute late fines
-  - [ ] Track and undo returns
+  - [X] Return books and compute late fines
+  - [X] Track and undo returns
 - Modules and Features:
   - Book Management Module:
     - [X] Load books from books.txt [line: (will update soon)]
@@ -24,11 +24,11 @@ Arrays, Linked Lists, Queue, Stack, and Sorting and Searching.
   - Member Module:
     - [X] Load members from members.txt [line: (will update soon)]
     - [X] Select member before borrowing [line: (will update soon)]
-    - [ ] Select member before returning
+    - [X] Select member before returning
     - [X] Data Structure: `LinkedList<Member> members;` [line: (will update soon)]
   - Borrowing System:
     - [X] Track books currently borrowed [line: (will update soon)]
-    - [ ] View borrowed books
+    - [X] View borrowed books
     - [ ] Limit of 3 books per member
     - [X] Available copies decrease when a book is borrowed. [line: (will update soon)]
     - [X] Data Structure: `LinkedList<BorrowRecord> borrowedList;` [check
@@ -41,9 +41,9 @@ Arrays, Linked Lists, Queue, Stack, and Sorting and Searching.
     - [X] Data Sturcture: `Queue<BorrowedRecord> requests = new
      LinkedList<>[];` [line: (will update soon)]
   - Return History / Undo Return [Stack]
-    - [ ] Return a book and compute the late fine
-    - [ ] Store returned books in history
-    - [ ] Undo last return [for a return recorded by mistake]
+    - [X] Return a book and compute the late fine
+    - [X] Store returned books in history
+    - [X] Undo last return [for a return recorded by mistake]
     - [X] Data Structure: `Stack<BorrowRecord> returnHistory = new
      Stack<>[];` [line: (will update soon)]
   - Search Module
